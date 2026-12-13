@@ -33,8 +33,8 @@ export const userStore = createStore<{ user: User | null }>({
 });
 
 const keep = (user: User | null) => {
+  if (!writeJSON('user', user)) throw new Error('the profile could not be kept');
   userStore.set({ user });
-  writeJSON('user', user);
 };
 
 // the password is never stored: there is no server to check it against yet

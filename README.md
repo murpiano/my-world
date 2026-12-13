@@ -1,172 +1,110 @@
-![My World](docs/screenshot.png)
+<h1>My World</h1>
 
-# My World
+<p><img src="docs/screenshot.png" width="100%" alt="A night globe with a travel album and a journey timeline"></p>
 
-_Memories of the places I've been._
+---
 
-A personal travel archive on a night globe. Every place you have been is a light; click one and
-the plane flies there, the album opens, and the photos from that day come up one by one.
-React, TypeScript and SCSS on a 2D canvas — no WebGL, no map tiles, no server.
+My World keeps your travel photos and trips on an interactive globe in your browser, on a computer or phone. Explore the sample journey or create a personal archive stored on your device.
 
-[Live demo](https://murpiano.github.io/my-world/) · [How it works](#how-it-works) · [Run locally](#run-locally)
+[![CI](https://github.com/murpiano/my-world/actions/workflows/ci.yml/badge.svg)](https://github.com/murpiano/my-world/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/murpiano/my-world?color=informational)](https://github.com/murpiano/my-world/releases/tag/v1.0.0)
+[![License: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-## Two modes
+[Demo](https://murpiano.github.io/my-world/)
 
-**Demo (logged out).** A sample traveller from Saint Petersburg: 17 countries, 20 cities, 22 albums of
-ten photos each, 10 trips from 2016 to 2026, each one starting and ending at home. Stock photos from
-Wikimedia Commons with their credits. The globe, the timeline, the
-tours, the album panel and the photo window all work. Nothing is saved.
-
-**Owner (logged in).** Your own archive. On the first login it starts as a copy of the demo, so
-there is something to walk through, and every change after that is kept in your browser. Logging
-out shows the untouched demo again; "Reset archive to the demo" in the account settings starts
-over. Login is local: a name, an email, a password that is never stored, and a home base.
+[What you can do](#what-you-can-do)&emsp;[Install](#install)&emsp;[Requirements](#requirements)&emsp;[Rough edges](#rough-edges)
 
 ## What you can do
 
-Drag the globe and let go to spin it; scroll to move closer. On a phone, pinch to zoom and twist
-two fingers to turn the globe the way your hand turns. Zoomed out far enough, the sphere
-unrolls into a flat map and rolls back up when you return. Click a light and the plane flies from
-your home base to that city, the album panel opens on the left and the photos pass by.
+Drag the globe, zoom in, and select a city to see its photographs. Press Play to fly through the journeys, or choose a year or range on the timeline. Open your own archive with a name and home city, then add trips, albums, captions and photographs. Images are resized to a maximum long side of 1600 pixels and stored as JPEG. Download a backup including your uploaded photographs, and restore it in another browser. Switch between English and Russian in Settings; touch controls work in portrait and landscape layouts.
 
-The timeline at the bottom is the years of your travels. Click a point to see everything up to
-it, drag to pick a range, click a year to pick that year and click it again to open it in the
-archive. Press play and the whole range plays as a tour, flight by flight. On a phone the strip is
-too short to aim at, so the first tap on it grows it into a wide, scrolling strip with a Done
-button, picks what was tapped, and gives the range two handles to stretch and narrow it.
+## Screenshots
 
-Click a photo and it grows out of its card into the photo window: arrow keys or a swipe to turn
-the pages, Space for a slideshow, a heart and a comment box under it. Esc closes whatever is
-innermost — a form, a menu, the photo, one step of the archive, then the place in focus.
-
-The archive lists the same collection five ways: trips, albums, countries, cities and years. Each
-page has "Show on map", which closes the archive and shows that year or trip on the globe; when
-the tour ends by itself, the archive fades back in where you left it.
-
-Logged in, the archive also edits: a trip (a name, where it starts and ends, which albums belong
-to it), an album (a title, a place, a day, a trip, and photos dropped straight in), and a photo
-(its caption, or away with it). Any city of the world can be picked (a list of about 70,000 towns and cities, searchable in English and Russian, from
-GeoNames, loaded when a place field opens); a place that is not on the map yet becomes a new light,
-and a new country joins the list. Everything is kept in your browser, so the account settings can
-download the whole archive, photos included, as one backup file and restore it later, here or in
-another browser.
+<p><img src="docs/screenshot-landscape.png" width="100%" alt="Compact landscape layout with the album and timeline in separate areas"></p>
 
 ## How it works
 
-### One clock, two worlds
+### A globe that unrolls
 
-A single `requestAnimationFrame` loop owns time (`src/engine/`). It keeps a **world clock** that
-stops while a form, the photo window or the archive is open, and every animation reads it — the
-plane, the smoke over the house, the twinkling sky, the slideshow. React never renders per frame:
-the canvas engine and the components share a tiny store (`src/state/store.ts`, read through
-`useSyncExternalStore`), and the engine writes to it only when something actually changes, such
-as the city under the cursor or a landing.
+The canvas projection in `src/geo/projection.ts` blends a globe into a flat map. Quaternion rotation follows dragging without a pole lock. Map geometry and demonstration photographs are bundled with the site; no map-tile service is needed.
 
-### The globe that unrolls
+### One animation clock
 
-`src/geo/projection.ts` blends an orthographic globe into an equirectangular map as you zoom out,
-and clips the land the right way in both, plus everywhere in between. Rotation is a trackball:
-drags multiply into quaternions (`src/geo/camera.ts`), so the globe turns the way you push it,
-with no gimbal lock at the poles. A throw keeps spinning from the last pointer samples and eases
-back to a stop.
+`src/engine/engine.ts` owns the frame loop; `src/tour/director.ts` calculates the flights and tour transitions. React receives state changes rather than rendering every frame. Forms and the photo viewer pause the world clock.
 
-### The director
+### A local archive
 
-The journey has a brain, and it is pure (`src/tour/director.ts`): what is in focus, which flight
-is under way, where the camera should look, how long to wait at a place, and what comes next in
-a tour. The engine calls `step(dt, rotation, zoom)` each frame and draws what `view()` returns.
-That split is what makes the hard parts testable — flight phases, tour scope, the timeline range
-and the projection each have their own unit tests.
+`src/data/local-repository.ts` stores archive metadata in localStorage and photographs in IndexedDB. Backups include both. Restore stages new photographs before replacing the archive, so a failed write preserves the previous collection. The published site deliberately runs without cloud accounts; the optional Supabase implementation remains documented in [supabase/](supabase/README.md) for separate deployments.
 
-### Storage behind one seam
+## Install
 
-`Repository` (`src/data/repository.ts`) is the only way anything is stored. `demo-repository` is
-read-only and built from the bundled demo; `local-repository` keeps the graph in `localStorage`
-and the photo files in IndexedDB; `remote-repository` keeps them with a backend, the archive as one
-JSON document and the photos in a private bucket. Photos are resized in the browser to at most
-1600 px on the long side, JPEG at quality 0.86, before they are kept. Whatever comes back out of
-storage goes through `cleanArchive` first, so a half-written or hand-edited entry cannot break the
-page.
+### For users
 
-The backend is optional and chosen when the app is built: with `VITE_SUPABASE_URL` and
-`VITE_SUPABASE_KEY` set it uses a [Supabase](https://supabase.com) project for accounts and
-storage (loaded only then, as a separate chunk); without them everything stays in the browser. The
-setup, the database migration and its row level security are in [supabase/](supabase/README.md).
+[Demo](https://murpiano.github.io/my-world/)
 
-With a backend behind it, any trip, album or photo can also be opened to other people — to
-whoever holds a link, to anyone signed in, or to everyone — each set on its own, and each
-private until it is not. An opened trip is shown on the owner's profile at `/u/<handle>`, and
-shares open the same globe the owner sees, read-only. The strictest setting among an item and
-everything above it wins, so a public album inside a private trip stays hidden. How it is
-enforced is in [supabase/](supabase/README.md#sharing).
+Open the site in a browser; no installation or registration is required. Press Play to explore, or choose **Menu → Open my archive**, enter your name and select your home city. The first personal archive starts with a copy of the demo.
 
-### Edits without a rebuild
+Changes stay in this browser. Use **Menu → Archive settings → Download backup** before clearing site data or moving to another device. **Back to demo** preserves your archive; opening your archive again returns to the saved collection. Reload the page to receive a published update.
 
-An edit runs as a pure function on the stored graph (`src/data/edits.ts`), then `relinkInto`
-rebuilds the linked archive **inside the same object** — the director and the engine hold that
-object and read it every frame, so they never see a stale one. A revision counter in a store
-tells React to render again.
+### For developers
 
-## Run locally
+Requires Node.js 22.12 or newer and npm.
 
 ```bash
 git clone https://github.com/murpiano/my-world.git
 cd my-world
-npm install
-
-npm run dev       # dev server, prints the local URL
-npm run check     # tsc, eslint and vitest
-npm run build     # type-check and build into dist/
-npm run preview   # serve the build
+npm ci
+npm run build
+npm run preview
 ```
 
-Needs Node 22.12 or newer. Every push to `main` runs `npm run check`, builds and deploys to
-GitHub Pages (`.github/workflows/deploy.yml`).
+The build is written to `dist/`; the preview opens at `http://127.0.0.1:3001`. Use `npm run dev` for development. A fresh checkout uses local storage without configuration. For GitHub Pages builds set `VITE_BASE=/my-world/`. Set both Supabase values in `.env.local` only for an intentional backend deployment; see [.env.example](.env.example). The public deployment explicitly leaves them empty.
 
-### End-to-end tests
+## System access
 
-The sharing path runs end to end against a local Supabase in Docker, with the migrations and the
-Edge Functions of this checkout — never the real project:
+| What it touches | Why |
+|---|---|
+| Browser localStorage | Saves the local profile, archive metadata, language and playback settings. |
+| Browser IndexedDB | Keeps photographs selected by the user. |
+| Selected files and browser downloads | Imports photographs or backups; exports a backup on request. |
+| Site network requests | Loads the app, bundled maps, photos, fonts and city search data. |
+| External links | Opens the author profile, contact or source pages when selected. |
+
+The published local mode does not upload your archive or photographs.
+
+## Requirements
+
+A current browser with JavaScript, Canvas and IndexedDB enabled. Internet access is needed to load the site; offline installation is not provided. Allow site storage to save a personal archive. Chromium is covered by automated browser tests; real-device Safari and Firefox verification is not claimed.
+
+## Settings
+
+| What | Where |
+|---|---|
+| Language and playback speed | Settings button on the globe; `my-world:settings` in localStorage. |
+| Local profile and archive | `my-world:user` and `my-world:archive` in localStorage. |
+| Uploaded photographs | `photos` object store in the `my-world` IndexedDB database. |
+| Portable backup | JSON file downloaded through Archive settings. |
+
+## Testing
 
 ```bash
-npm run db:start                    # local Supabase, only the services the app uses
-npx playwright install chromium     # once
-npm run e2e                         # builds the app against it and drives it in Chromium
-npm run db:stop
+npm run check
+npm run build
+npx playwright install chromium
+npm run e2e:local
+npm audit --audit-level=high
 ```
 
-An owner opens a trip to everyone, by link and to signed-in people; a stranger, and then another
-account, opens it from the profile or the link and sees the photo load; the owner closes it again
-and the same address says "Not available". Every pull request runs `npm run check`, the visibility
-checks of `supabase/verify-visibility.mjs` and these tests (`.github/workflows/ci.yml`).
+Local browser tests cover archive creation, photo persistence, backup restoration, mobile layouts and the author signature. Unit tests isolate backend configuration from local environment files. CI checks the app, local browser scenarios and dependency advisories. The optional sharing suite additionally uses a local Supabase in Docker: `npm run db:start`, `npm run e2e`, then `npm run db:stop`.
 
-## Where things live
+## Rough edges
 
-```text
-src/
-├── app/         boots the world, lays out the screen
-├── state/       the store, the app state, layers, settings, session
-├── engine/      the frame loop, gestures, inertia
-├── geo/         projection, camera, the world map
-├── render/      land, lights, the house, the sky, routes and the plane
-├── tour/        the director, flights, tour scope
-├── timeline/    ranges and the progress along them
-├── archive/     the archive pages model
-├── data/        types, the demo, the repository, edits, photos
-├── features/    one folder per feature, each with its SCSS
-│   ├── globe/ panel/ timeline/ lightbox/ archive/ forms/ header/ keys/
-└── styles/      tokens and SCSS helpers
-```
-
-Every pure module has its tests next to it; there are over 300 of them.
-
-## Not there yet
-
-Likes and comments are local stubs. Without a backend there is no server: the password is not
-stored or checked, and an owner's archive lives in one browser only, so clear the site data and it
-is gone. With one, deleting the account itself (not only its data) still needs a server-side
-function, and two devices saving at once keep the last save.
+- One local archive per browser profile and site address; there is no cloud synchronization in the published site.
+- Clearing site data removes the local archive. Keep backups and original photographs; imported photos are resized and recompressed.
+- Simultaneous editing in multiple tabs is not supported. Use one editing tab at a time.
+- Demonstration place names, trip names and album titles remain in their original language.
+- This is a portfolio project with a fixed feature set. Future maintenance focuses on defects and dependencies.
 
 ---
 
-<sub>[Bogdan Trotsenko](https://github.com/murpiano) · [murpiano](https://github.com/murpiano) · [Telegram](https://t.me/murpiano) · [MIT](LICENSE)</sub>
+<sub>Authored by murpiano</sub>

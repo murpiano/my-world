@@ -3,8 +3,8 @@
   inset: 0;
   z-index: 29;
   display: grid;
-  grid-template-columns: minmax(220px, 280px) 1fr minmax(260px, 340px);
-  grid-template-areas: 'info stage social';
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-areas: 'info stage';
   gap: var(--space-32);
   padding: var(--space-32);
 
@@ -14,7 +14,7 @@
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: rgb(4 6 13 / 96%);
+    background: var(--bg);
     opacity: 0;
     transition: opacity 0.6s ease;
   }
@@ -485,5 +485,47 @@
 
   .slide.isNear {
     opacity: 0.5;
+  }
+}
+
+@media (orientation: landscape) and (height <= 500px) {
+  .lightbox {
+    grid-template-columns: minmax(140px, 28%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'info stage';
+    gap: var(--space-16);
+    padding: var(--space-64) max(var(--space-16), var(--safe-right)) var(--space-48)
+      max(var(--space-16), var(--safe-left));
+  }
+  .row {
+    overflow: hidden;
+    --frame: 100%;
+  }
+  .slide.isNear {
+    opacity: 0;
+  }
+  .nav {
+    display: block;
+  }
+  .scroll {
+    display: contents;
+  }
+  .info {
+    padding-top: 0;
+    overflow-y: auto;
+  }
+  .stage {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+  .close {
+    top: var(--space-12);
+    left: max(var(--space-16), var(--safe-left));
+  }
+  .city {
+    font-size: 26px;
+  }
+  .bar {
+    bottom: -40px;
   }
 }

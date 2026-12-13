@@ -137,7 +137,13 @@ export function AlbumForm({
           onChange={(event) => setTitle(event.target.value)}
         />
       </Field>
-      <PlaceField id="fPlace" label={tr('forms.place')} archive={archive} value={place} onPick={setPlace} />
+      <PlaceField
+        id="fPlace"
+        label={tr('forms.place')}
+        archive={archive}
+        value={place}
+        onPick={setPlace}
+      />
       <Row>
         <Field label={tr('forms.date')} htmlFor="fDate">
           <input

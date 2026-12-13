@@ -63,7 +63,7 @@ describe('texts', () => {
   it('describes an album', () => {
     const album = archive.albums[0];
     if (!album) throw new Error('no album');
-    expect(describeAlbum(album)).toMatch(/^35 photos from Paris, Apr 2022\. \S/);
+    expect(describeAlbum(album)).toMatch(/^35 photos from Paris, Apr 2022\.$/);
   });
 
   it('keys photos and prefers the owner caption', () => {

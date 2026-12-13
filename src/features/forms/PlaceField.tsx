@@ -184,8 +184,8 @@ export function PlaceField({
                     // pointerdown, not click: the field's blur would take the list away first
                     onPointerDown={(event) => {
                       event.preventDefault();
-                      choose(index);
                     }}
+                    onClick={() => choose(index)}
                     onPointerEnter={() => setActive(index)}
                   >
                     {isHome && home ? (

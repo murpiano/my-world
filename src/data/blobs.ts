@@ -49,8 +49,14 @@ const run = async <T>(
   return new Promise<T | undefined>((ok, no) => {
     const transaction = db.transaction(STORE, mode);
     const request = fn(transaction.objectStore(STORE));
-    transaction.oncomplete = () => ok(request.result);
-    transaction.onerror = () => no(transaction.error);
+    transaction.oncomplete = () => {
+      db.close();
+      ok(request.result);
+    };
+    transaction.onerror = transaction.onabort = () => {
+      db.close();
+      no(transaction.error);
+    };
   });
 };
 

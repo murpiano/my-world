@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Archive } from '@/data/archive';
 import type { PickedPlace } from '@/data/places';
 import { logIn } from '@/state/user';
-import { accountProblem } from './fields';
+import { localProfileProblem } from './fields';
 import { PlaceField } from './PlaceField';
 import { Acts, Btn, Field, Note, Sheet } from './Sheet';
 
@@ -19,26 +19,30 @@ export function LoginForm({
 }) {
   const { t: tr } = useTranslation();
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [pass, setPass] = useState('');
+  const [error, setError] = useState(false);
   const [home, setHome] = useState<PickedPlace | null>(null);
-  const problem = accountProblem({ name, email, password: pass, home }, tr);
+  const problem = localProfileProblem(name, home, tr);
 
   const submit = () => {
     if (problem || !home) return;
     const { name: city, country, countryId, lat, lon } = home;
-    logIn({
-      name: name.trim(),
-      email: email.trim(),
-      home: { name: city, country, countryId, lat, lon },
-    });
+    try {
+      logIn({
+        name: name.trim(),
+        email: '',
+        home: { name: city, country, countryId, lat, lon },
+      });
+    } catch {
+      setError(true);
+      return;
+    }
     location.reload();
   };
 
   return (
     <Sheet
-      title={tr('forms.logInTitle')}
-      lead={`${why ? `${why} ` : ''}${tr('forms.loginLead')}`}
+      title={tr('forms.localProfileTitle')}
+      lead={`${why ? `${tr(why)} ` : ''}${tr('forms.localProfileLead')}`}
       onClose={onClose}
     >
       <Field label={tr('forms.name')} htmlFor="fName">
@@ -49,33 +53,22 @@ export function LoginForm({
           onChange={(event) => setName(event.target.value)}
         />
       </Field>
-      <Field label={tr('forms.email')} htmlFor="fMail">
-        <input
-          id="fMail"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-      </Field>
-      <Field label={tr('forms.password')} htmlFor="fPass">
-        <input
-          id="fPass"
-          type="password"
-          autoComplete="current-password"
-          value={pass}
-          onChange={(event) => setPass(event.target.value)}
-        />
-      </Field>
-      <PlaceField id="fHome" label={tr('forms.homeBase')} archive={archive} value={home} onPick={setHome} />
+      <PlaceField
+        id="fHome"
+        label={tr('forms.homeBase')}
+        archive={archive}
+        value={home}
+        onPick={setHome}
+      />
       <Acts>
         <Btn onClick={onClose}>{tr('forms.cancel')}</Btn>
         <Btn variant="main" disabled={problem !== null} onClick={submit}>
-          {tr('forms.logInTitle')}
+          {tr('forms.localProfileTitle')}
         </Btn>
       </Acts>
-      {problem && (name || email || pass) && <Note problem>{problem}</Note>}
-      <Note>{tr('forms.noServerNote')}</Note>
+      {problem && name && <Note problem>{problem}</Note>}
+      {error && <Note problem>{tr('forms.profileSaveFailed')}</Note>}
+      <Note>{tr('forms.localStorageNote')}</Note>
     </Sheet>
   );
 }

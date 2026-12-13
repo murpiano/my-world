@@ -3,9 +3,9 @@ import { shareLink } from './share-link';
 
 describe('shareLink', () => {
   it('builds a link under the app base, carrying the token', () => {
-    expect(shareLink('https://murpiano.github.io', '/my-world/', 'acc-1', 'album', 'a1', 'tok-9')).toBe(
-      'https://murpiano.github.io/my-world/shared/acc-1/album/a1?t=tok-9',
-    );
+    expect(
+      shareLink('https://murpiano.github.io', '/my-world/', 'acc-1', 'album', 'a1', 'tok-9'),
+    ).toBe('https://murpiano.github.io/my-world/shared/acc-1/album/a1?t=tok-9');
   });
 
   it('works at the root base, with no doubled slash', () => {

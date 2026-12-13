@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanUser, logIn, logOut, saveAccount, userStore } from './user';
+
+beforeEach(() => vi.stubGlobal('localStorage', { getItem: () => null, setItem: vi.fn() }));
+afterEach(() => vi.unstubAllGlobals());
 
 const HOME = { name: 'Kyiv', country: 'Ukraine', countryId: '804', lat: 50.45, lon: 30.52 };
 
@@ -33,5 +36,18 @@ describe('the session', () => {
     logOut();
     saveAccount({ name: 'Nobody' });
     expect(userStore.get().user).toBeNull();
+  });
+});
+
+describe('storage failures', () => {
+  it('keeps the previous profile when saving fails', () => {
+    logIn({ name: 'Ada', email: '', home: HOME });
+    vi.stubGlobal('localStorage', {
+      setItem: () => {
+        throw new Error('quota');
+      },
+    });
+    expect(() => saveAccount({ name: 'Lost' })).toThrow();
+    expect(userStore.get().user?.name).toBe('Ada');
   });
 });

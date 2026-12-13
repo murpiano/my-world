@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-/** Matches the `mobile` breakpoint of the SCSS helpers. */
-export const MOBILE_QUERY = '(width <= 767px)';
+/** Compact timeline on phones, including landscape orientation. */
+export const MOBILE_QUERY = '(width <= 767px), (orientation: landscape) and (height <= 500px)';
 
 /** Does the media query match now, and does it keep matching as the window changes? */
 export const useMedia = (query: string): boolean =>

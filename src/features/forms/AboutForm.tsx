@@ -1,5 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { backend } from '@/backend/session';
+import { Signature } from './signature/Signature';
 import { Acts, Btn, Sheet } from './Sheet';
 import styles from './AboutForm.module.css';
 
@@ -17,9 +18,7 @@ export function AboutForm({ onClose }: { onClose: () => void }) {
       <div className={styles.about}>
         <section>
           <h4>{tr('about.madeByHeading')}</h4>
-          <p>
-            <Trans i18nKey="about.madeBy" components={[link('https://github.com/murpiano', 'murpiano')]} />
-          </p>
+          <Signature />
         </section>
         <section>
           <h4>{tr('about.contactHeading')}</h4>

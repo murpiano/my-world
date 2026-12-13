@@ -2,7 +2,14 @@ import { Fragment, useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { World } from '@/app/boot';
-import { albumsByYear, coverOf, dateSpan, findPage, folderPhotos, whenLabel } from '@/archive/pages';
+import {
+  albumsByYear,
+  coverOf,
+  dateSpan,
+  findPage,
+  folderPhotos,
+  whenLabel,
+} from '@/archive/pages';
 import type { Journey, PageData } from '@/archive/pages';
 import { visitYears } from '@/data/archive';
 import { addPhotos } from '@/data/edits';
@@ -17,7 +24,6 @@ import type { ArchivePage, FormView } from '@/state/app-state';
 import { backArchive, closeArchive, openArchive, SECTIONS, sectionOf } from '@/state/archive-nav';
 import { openForm, openPhoto } from '@/state/layers';
 import { canEdit, editArchive, ownerStore, repository } from '@/state/owner';
-import { socialFor, socialStore } from '@/state/social';
 import { useStore } from '@/state/store';
 import type { Director } from '@/tour/director';
 import { showOnMap } from './links';
@@ -65,11 +71,21 @@ export function Archive({ world, director }: { world: World; director: Director 
     >
       <div className={styles.head}>
         <div className={styles.bar}>
-          <button type="button" className={styles.round} aria-label={tr('archive.close')} onClick={() => closeArchive(appStore)}>
+          <button
+            type="button"
+            className={styles.round}
+            aria-label={tr('archive.close')}
+            onClick={() => closeArchive(appStore)}
+          >
             ✕
           </button>
           {view.stack.length > 1 && (
-            <button type="button" className={styles.round} aria-label={tr('archive.back')} onClick={() => backArchive(appStore)}>
+            <button
+              type="button"
+              className={styles.round}
+              aria-label={tr('archive.back')}
+              onClick={() => backArchive(appStore)}
+            >
               ←
             </button>
           )}
@@ -78,7 +94,9 @@ export function Archive({ world, director }: { world: World; director: Director 
               <button
                 key={section.key}
                 type="button"
-                className={sectionOf(view.stack[0] ?? page) === section.key ? styles.isOn : undefined}
+                className={
+                  sectionOf(view.stack[0] ?? page) === section.key ? styles.isOn : undefined
+                }
                 onClick={() => openArchive(appStore, { kind: section.key }, true)}
               >
                 {tabLabel[section.key]}
@@ -181,7 +199,10 @@ const headerOf = (data: PageData, tr: TFunction): Header => {
         [album.city.name, { kind: 'city', key: album.city.key }],
       ];
       if (journey?.real)
-        crumbs.push([tr('archive.tripCrumb', { name: journey.name }), { kind: 'trip', id: journey.id }]);
+        crumbs.push([
+          tr('archive.tripCrumb', { name: journey.name }),
+          { kind: 'trip', id: journey.id },
+        ]);
       return {
         crumbs,
         title: album.title,
@@ -252,7 +273,11 @@ const editsOf = (data: PageData, tr: TFunction): { label: string; form: FormView
       return [
         {
           label: tr('archive.editTrip'),
-          form: { kind: 'trip', id: data.journey.id, albumIds: data.journey.albums.map((a) => a.id) },
+          form: {
+            kind: 'trip',
+            id: data.journey.id,
+            albumIds: data.journey.albums.map((a) => a.id),
+          },
         },
         newAlbum(null, data.journey.real ? data.journey.id : null),
       ];
@@ -271,9 +296,16 @@ const editsOf = (data: PageData, tr: TFunction): { label: string; form: FormView
 };
 
 function PageBody({ data, world, owner }: { data: PageData; world: World; owner: boolean }) {
+  const { t: tr } = useTranslation();
   switch (data.kind) {
     case 'trips':
-      return <>{data.journeys.map((journey) => <TripCard key={journey.id} journey={journey} />)}</>;
+      return (
+        <>
+          {data.journeys.map((journey) => (
+            <TripCard key={journey.id} journey={journey} />
+          ))}
+        </>
+      );
     case 'trip':
       return (
         <>
@@ -281,8 +313,18 @@ function PageBody({ data, world, owner }: { data: PageData; world: World; owner:
             <Fragment key={`stop-${stop.n}`}>
               <div className={styles.stop}>
                 <i>{String(stop.n).padStart(2, '0')}</i>
-                <b>{stop.label}</b>
-                <span>{stop.place}</span>
+                <b>
+                  {stop.n === 0
+                    ? tr('archive.routeStart')
+                    : stop.n === data.route.length - 1
+                      ? tr('archive.routeEnd')
+                      : stop.label}
+                </b>
+                <span>
+                  {stop.place.startsWith('home · ')
+                    ? `${tr('archive.home')} · ${stop.place.slice(7)}`
+                    : stop.place}
+                </span>
               </div>
               {stop.albums.map((album) => (
                 <Folder key={album.id} album={album} showCity={false} />
@@ -296,15 +338,39 @@ function PageBody({ data, world, owner }: { data: PageData; world: World; owner:
     case 'album':
       return <PhotoGrid album={data.album} owner={owner} />;
     case 'countries':
-      return <>{data.countries.map((country) => <CountryCard key={country.id} country={country} />)}</>;
+      return (
+        <>
+          {data.countries.map((country) => (
+            <CountryCard key={country.id} country={country} />
+          ))}
+        </>
+      );
     case 'country':
-      return <>{data.cities.map((city) => <CityCard key={city.key} city={city} />)}</>;
+      return (
+        <>
+          {data.cities.map((city) => (
+            <CityCard key={city.key} city={city} />
+          ))}
+        </>
+      );
     case 'cities':
-      return <>{data.cities.map((city) => <CityCard key={city.key} city={city} />)}</>;
+      return (
+        <>
+          {data.cities.map((city) => (
+            <CityCard key={city.key} city={city} />
+          ))}
+        </>
+      );
     case 'city':
       return <YearGroups albums={data.city.albums} showCity={false} />;
     case 'years':
-      return <>{data.years.map((year) => <YearCard key={year} year={year} world={world} />)}</>;
+      return (
+        <>
+          {data.years.map((year) => (
+            <YearCard key={year} year={year} world={world} />
+          ))}
+        </>
+      );
     case 'year':
       return (
         <>
@@ -340,7 +406,11 @@ function Cover({ photo }: { photo: PhotoRef | undefined }) {
 function TripCard({ journey }: { journey: Journey }) {
   const places = [...new Set(journey.albums.map((a) => a.city.name))];
   return (
-    <button type="button" className={styles.card} onClick={() => go({ kind: 'trip', id: journey.id })}>
+    <button
+      type="button"
+      className={styles.card}
+      onClick={() => go({ kind: 'trip', id: journey.id })}
+    >
       <Cover photo={coverOf(journey.albums)} />
       <div>
         <b>{journey.name}</b>
@@ -358,12 +428,17 @@ function CountryCard({ country }: { country: Country }) {
   const cities = country.cities.filter((c) => c.albums.length > 0);
   const albums = cities.reduce((n, c) => n + c.albums.length, 0);
   return (
-    <button type="button" className={styles.card} onClick={() => go({ kind: 'country', id: country.id })}>
+    <button
+      type="button"
+      className={styles.card}
+      onClick={() => go({ kind: 'country', id: country.id })}
+    >
       <Cover photo={coverOf(cities.flatMap((c) => c.albums))} />
       <div>
         <b>{country.name}</b>
         <span>
-          {tr('archive.cityCount', { count: cities.length })} · {tr('archive.albumCount', { count: albums })}
+          {tr('archive.cityCount', { count: cities.length })} ·{' '}
+          {tr('archive.albumCount', { count: albums })}
         </span>
       </div>
     </button>
@@ -376,7 +451,11 @@ function CityCard({ city }: { city: City }) {
   const first = years[0];
   const last = years[years.length - 1];
   return (
-    <button type="button" className={styles.card} onClick={() => go({ kind: 'city', key: city.key })}>
+    <button
+      type="button"
+      className={styles.card}
+      onClick={() => go({ kind: 'city', key: city.key })}
+    >
       <Cover photo={cityPhotos(city)[0]} />
       <div>
         <b>{city.name}</b>
@@ -403,7 +482,8 @@ function YearCard({ year, world }: { year: number; world: World }) {
       <div>
         <b>{year}</b>
         <span>
-          {tr('archive.albumCount', { count: albums.length })} · {tr('archive.placeCount', { count: places })}
+          {tr('archive.albumCount', { count: albums.length })} ·{' '}
+          {tr('archive.placeCount', { count: places })}
         </span>
       </div>
     </button>
@@ -420,7 +500,11 @@ function Folder({ album, showCity }: { album: Album; showCity: boolean }) {
     year: 'numeric',
   });
   return (
-    <button type="button" className={styles.folder} onClick={() => go({ kind: 'album', id: album.id })}>
+    <button
+      type="button"
+      className={styles.folder}
+      onClick={() => go({ kind: 'album', id: album.id })}
+    >
       <div className={styles.stack}>
         {/* alt="": the title/date below in .front already says what this album is */}
         {photos.map((photo, i) => (
@@ -440,7 +524,6 @@ function Folder({ album, showCity }: { album: Album; showCity: boolean }) {
 
 function PhotoGrid({ album, owner }: { album: Album; owner: boolean }) {
   const { t: tr } = useTranslation();
-  useStore(socialStore, (s) => s.byKey);
   const [trouble, setTrouble] = useState<string | null>(null);
   const add = async (files: File[]) => {
     const repo = repository();
@@ -485,7 +568,6 @@ function PhotoGrid({ album, owner }: { album: Album; owner: boolean }) {
     <>
       {album.photos.map((photo, index) => {
         const key = photoKey(photo);
-        const social = socialFor(key);
         const open = (element: HTMLElement) => {
           const frame = element.querySelector('[data-photo-frame]');
           if (!frame) return;
@@ -495,16 +577,19 @@ function PhotoGrid({ album, owner }: { album: Album; owner: boolean }) {
         return (
           // the tile opens the photo; the owner's pencil is a button of its own beside it
           <div key={key} className={styles.pic}>
-            <button type="button" className={styles.open} onClick={(event) => open(event.currentTarget)}>
+            <button
+              type="button"
+              className={styles.open}
+              onClick={(event) => open(event.currentTarget)}
+            >
               <div className={styles.photo} data-photo-frame>
                 {/* alt="": the caption paragraph right below is the owner's own note on this photo */}
-                <img src={photoUrl(photo) ?? undefined} alt="" loading="lazy" data-photo-key={key} />
-                <div className={styles.meta}>
-                  <span>
-                    {social.liked ? '♥' : '♡'} {social.likes}
-                  </span>
-                  <span>{tr('archive.commentCount', { count: social.comments.length })}</span>
-                </div>
+                <img
+                  src={photoUrl(photo) ?? undefined}
+                  alt=""
+                  loading="lazy"
+                  data-photo-key={key}
+                />
               </div>
               <p className={styles.cap}>{photoNote(photo)}</p>
             </button>
@@ -513,7 +598,9 @@ function PhotoGrid({ album, owner }: { album: Album; owner: boolean }) {
                 type="button"
                 className={styles.pencil}
                 aria-label={tr('archive.editPhoto')}
-                onClick={() => openForm(appStore, { kind: 'photo', albumId: album.id, photoKey: key })}
+                onClick={() =>
+                  openForm(appStore, { kind: 'photo', albumId: album.id, photoKey: key })
+                }
               >
                 ✎
               </button>

@@ -12,9 +12,15 @@ import { buildDemo } from './demo';
 import { freshId } from './edits';
 import { cleanArchive } from './repository';
 import type { Repository } from './repository';
-import type { Credit, PhotoRef } from './types';
+import type { ArchiveData, Credit, PhotoRef } from './types';
 
 const KEY = 'archive';
+
+const photoRefs = (data: ArchiveData): PhotoRef[] =>
+  data.countries
+    .flatMap((country) => country.cities)
+    .flatMap((city) => city.albums)
+    .flatMap((album) => album.photos);
 
 /** The owner: the graph in localStorage, the photo files in IndexedDB. */
 export const localRepository = (credits: Credit[]): Repository => ({
@@ -48,14 +54,43 @@ export const localRepository = (credits: Credit[]): Repository => ({
   },
   readPhoto: getPhoto,
   async restore(data, photos) {
-    // the old photos go first, so nothing of them is left next to the restored archive
-    writeJSON(KEY, null);
-    await dropDatabase();
-    for (const [id, blob] of photos) await putPhoto(id, blob);
-    if (!writeJSON(KEY, data)) throw new Error('the archive could not be kept');
+    const previous = cleanArchive(readJSON<unknown>(KEY, null));
+    const next = structuredClone(data);
+    const remapped = new Map<string, string>();
+    const staged: string[] = [];
+    try {
+      for (const ref of photoRefs(next)) {
+        if (ref.kind !== 'own') continue;
+        let id = remapped.get(ref.id);
+        if (!id) {
+          const blob = photos.get(ref.id);
+          if (!blob) throw new Error('a backup photo is missing');
+          id = freshId('p');
+          staged.push(id);
+          await putPhoto(id, blob);
+          remapped.set(ref.id, id);
+        }
+        ref.id = id;
+      }
+      if (!writeJSON(KEY, next)) throw new Error('the archive could not be kept');
+    } catch (error) {
+      await Promise.all(staged.map((id) => deletePhoto(id).catch(() => undefined)));
+      throw error;
+    }
+    // Cleanup after the commit is best-effort; the old graph survives every earlier failure.
+    if (previous) {
+      await Promise.all(
+        photoRefs(previous)
+          .filter((ref) => ref.kind === 'own')
+          .map((ref) => {
+            forgetOwnUrl(ref.id);
+            return deletePhoto(ref.id).catch(() => undefined);
+          }),
+      );
+    }
   },
   async clear() {
-    writeJSON(KEY, null);
+    if (!writeJSON(KEY, null)) throw new Error('the archive could not be cleared');
     await dropDatabase();
   },
 });

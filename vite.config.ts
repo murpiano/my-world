@@ -38,6 +38,8 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // Unit tests never inherit a developer's live backend.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_KEY: '' },
     include: ['src/**/*.test.ts'],
   },
 });

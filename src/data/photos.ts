@@ -1,3 +1,4 @@
+import { settingsStore } from '@/state/settings';
 import { demoUrl } from '@/lib/assets';
 import { ownUrl } from './blobs';
 import type { City, Credit, PhotoRef } from './types';
@@ -11,9 +12,10 @@ export const creditLine = (
   city: City,
   credits: ReadonlyMap<string, Credit>,
 ): string => {
-  if (photo.kind === 'own') return `${city.name} · your photo`;
+  const ru = settingsStore.get().language === 'ru';
+  if (photo.kind === 'own') return `${city.name} · ${ru ? 'ваше фото' : 'your photo'}`;
   const credit = credits.get(photo.file);
-  return `${city.name} · photo: ${credit?.author ?? 'unknown'} · ${credit?.lic ?? ''} · Wikimedia Commons`;
+  return `${city.name} · ${ru ? 'фото' : 'photo'}: ${credit?.author ?? (ru ? 'автор неизвестен' : 'unknown')} · ${credit?.lic ?? ''} · Wikimedia Commons`;
 };
 
 /** Every photo of a city, once each, in album order. */

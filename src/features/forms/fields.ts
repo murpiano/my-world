@@ -19,6 +19,15 @@ export const placeLabel = (place: PickedPlace): string => `${place.name}, ${plac
 export const samePlace = (a: PickedPlace | null, b: PickedPlace | null): boolean =>
   a !== null && b !== null && a.name === b.name && a.country === b.country;
 
+export const localProfileProblem = (
+  name: string,
+  home: PickedPlace | null,
+  tr: TFunction,
+): string | null => {
+  if (name.trim().length < 2) return tr('forms.nameTooShort');
+  return home ? null : tr('forms.homeRequired');
+};
+
 const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const MIN_PASSWORD = 6;
 

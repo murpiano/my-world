@@ -74,7 +74,14 @@ export function PrivacyField({
     }
   };
 
-  const link = shareLink(location.origin, import.meta.env.BASE_URL, accountId, kind, itemId, linkToken);
+  const link = shareLink(
+    location.origin,
+    import.meta.env.BASE_URL,
+    accountId,
+    kind,
+    itemId,
+    linkToken,
+  );
 
   return (
     <Field>

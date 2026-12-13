@@ -109,6 +109,7 @@ export const createEngine = (options: EngineOptions): GlobeEngine => {
   let width = 0;
   let height = 0;
   let mobile = false;
+  let landscape = false;
   let r0 = 1;
   let sky = createSky(1, 1, false);
 
@@ -171,18 +172,23 @@ export const createEngine = (options: EngineOptions): GlobeEngine => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     width = innerWidth;
     height = innerHeight;
-    mobile = width < 700;
+    landscape = width > height && height <= 500;
+    mobile = width <= 767 && !landscape;
     sizeCanvas(globe, width, height, dpr);
     sizeCanvas(options.sky, width, height, dpr);
     sizeCanvas(stars, width + STAR_PAD * 2, height + STAR_PAD * 2, dpr);
     for (const ctx of [g, skyCtx, starsCtx]) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    r0 = mobile ? Math.min(width * 0.4, height * 0.28) : Math.min(width * 0.3, height * 0.4);
+    r0 = landscape
+      ? Math.min(width * 0.26, height * 0.32)
+      : mobile
+        ? Math.min(width * 0.4, height * 0.28)
+        : Math.min(width * 0.3, height * 0.4);
     drawStarField(starsCtx, width + STAR_PAD * 2, height + STAR_PAD * 2);
     sky = createSky(width, height, mobile);
   };
 
   const measure = (zoom: number) => {
-    cx = mobile ? width / 2 : width * 0.6;
+    cx = landscape ? width * 0.67 : mobile ? width / 2 : width * 0.6;
     cy = mobile ? height * 0.58 : height * 0.5;
     const zf = zFlat({ width, height, cx, cy, r0 });
     unroll = stepUnroll(unroll, t, zTarget, zf, worldNow);
@@ -312,7 +318,7 @@ export const createEngine = (options: EngineOptions): GlobeEngine => {
     }
 
     // on a phone the albums sit over the top of the globe: they step down while the plane is there
-    if (width <= 767) {
+    if (mobile) {
       // the plane while it flies, the place it lands at after that
       const landed = places.find((place) => place.visible && place.city.key === view.focusCityKey);
       const now = appStore.get();

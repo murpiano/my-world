@@ -90,7 +90,9 @@
 
   textarea {
     min-height: 76px;
-    resize: vertical;
+    resize: none;
+    field-sizing: content;
+    max-height: 240px;
   }
 }
 

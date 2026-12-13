@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { World } from '@/app/boot';
 import { journeyStats } from '@/data/stats';
@@ -10,6 +10,7 @@ import { ownerStore } from '@/state/owner';
 import { LANGUAGES, SETTING_LIMITS, settingsStore } from '@/state/settings';
 import type { Language, Settings } from '@/state/settings';
 import { useStore } from '@/state/store';
+import { backend } from '@/backend/session';
 import { signOutAccount } from '@/backend/account';
 import { userStore } from '@/state/user';
 import { albumTime } from '@/timeline/range';
@@ -72,7 +73,16 @@ export function Header({ world }: { world: World | null }) {
           <p className={`${styles.help}${help ? '' : ` ${styles.isOff}`}`}>
             <Trans
               i18nKey="header.help"
-              components={[<b key="0" />, <b key="1" />, <b key="2" />, <br key="3" />, <b key="4" />, <br key="5" />, <b key="6" />, <b key="7" />]}
+              components={[
+                <b key="0" />,
+                <b key="1" />,
+                <b key="2" />,
+                <br key="3" />,
+                <b key="4" />,
+                <br key="5" />,
+                <b key="6" />,
+                <b key="7" />,
+              ]}
             />
           </p>
         </div>
@@ -92,6 +102,7 @@ export function Header({ world }: { world: World | null }) {
 
 function NavMenu({ world }: { world: World | null }) {
   const { t: tr } = useTranslation();
+  const [trouble, setTrouble] = useState<string | null>(null);
   const user = useStore(userStore, (state) => state.user);
   // the trip count in the menu follows the owner's edits
   useStore(ownerStore, (state) => state.rev);
@@ -104,12 +115,12 @@ function NavMenu({ world }: { world: World | null }) {
           className={`${styles.item} ${styles.isPrimary}`}
           onClick={() => openForm(appStore, { kind: 'login', why: null })}
         >
-          {tr('header.logIn')}
+          {tr(backend() ? 'header.logIn' : 'header.openLocal')}
         </button>
         <p>
           {currentRoute().kind === 'shared'
             ? tr('header.guestSharedNote')
-            : tr('header.guestDemoNote')}
+            : tr(backend() ? 'header.guestDemoNote' : 'header.localDemoNote')}
         </p>
         <hr />
         <AboutItem />
@@ -135,14 +146,19 @@ function NavMenu({ world }: { world: World | null }) {
         className={styles.item}
         onClick={() => openForm(appStore, { kind: 'account' })}
       >
-        <span>{tr('header.accountSettings')}</span>
-        <small>{tr('header.accountSettingsNote')}</small>
+        <span>{tr(backend() ? 'header.accountSettings' : 'header.localSettings')}</span>
+        <small>{tr(backend() ? 'header.accountSettingsNote' : 'header.localSettingsNote')}</small>
       </button>
       <hr />
       <AboutItem />
-      <button type="button" className={styles.item} onClick={() => void signOutAccount()}>
-        <span>{tr('header.logOut')}</span>
+      <button
+        type="button"
+        className={styles.item}
+        onClick={() => void signOutAccount().catch(() => setTrouble(tr('forms.profileSaveFailed')))}
+      >
+        <span>{tr(backend() ? 'header.logOut' : 'header.backToDemo')}</span>
       </button>
+      {trouble && <p role="alert">{trouble}</p>}
     </>
   );
 }
@@ -206,7 +222,10 @@ function SettingsMenu({ open }: { open: boolean }) {
       {SLIDERS.map(({ key, labelKey, step }) => (
         <label key={key}>
           <div>
-            {tr(labelKey)} <output>{settings[key]} s</output>
+            {tr(labelKey)}{' '}
+            <output>
+              {settings[key]} {tr('header.seconds')}
+            </output>
           </div>
           <input
             type="range"

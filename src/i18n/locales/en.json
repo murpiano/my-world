@@ -25,7 +25,13 @@
     "eachPhoto": "Each photo",
     "eachFlight": "Each flight",
     "showHelp": "Show how to use it",
-    "language": "Language"
+    "language": "Language",
+    "openLocal": "Open my archive",
+    "localDemoNote": "Explore the demo, or start your own archive in this browser. No registration needed.",
+    "localSettings": "Archive settings",
+    "localSettingsNote": "profile, backup",
+    "backToDemo": "Back to demo",
+    "seconds": "s"
   },
   "globe": {
     "ariaLabel": "A night globe of the places visited. Drag to turn it, scroll to zoom."
@@ -105,7 +111,10 @@
     "noPhotosYet": "No photos yet.",
     "photosNotKept": "The photos could not be kept. Your browser may be out of room.",
     "filesNotRead": "{{list}} could not be read as an image.",
-    "editPhoto": "Edit photo"
+    "editPhoto": "Edit photo",
+    "routeStart": "Start",
+    "routeEnd": "End",
+    "openOwnNote": "Open your own archive to browse and edit trips."
   },
   "forms": {
     "dropZone": "Drop photos here, or click to choose",
@@ -210,7 +219,13 @@
     "albumCount_one": "{{count}} album",
     "albumCount_other": "{{count}} albums",
     "photoCount_one": "{{count}} photo",
-    "photoCount_other": "{{count}} photos"
+    "photoCount_other": "{{count}} photos",
+    "localProfileTitle": "Open my archive",
+    "localProfileLead": "Choose a name and a home base. Your archive starts with a copy of the demo.",
+    "localStorageNote": "Saved only in this browser. No account or password. Download a backup before clearing site data or changing devices.",
+    "localSettingsTitle": "Archive settings",
+    "profileSaveFailed": "Cannot save the profile. Allow site storage and try again.",
+    "resetFailed": "The archive could not be reset. Allow site storage and try again."
   },
   "about": {
     "madeByHeading": "Made by",
@@ -221,12 +236,17 @@
     "license": "The code is open source under the <0>MIT license</0>. The demo photos come from <1>Wikimedia Commons</1>; the author and the license of each one are under it. They stay under their own licenses (CC BY, CC BY-SA, CC0 or public domain). The list of cities comes from <2>GeoNames</2> (CC BY 4.0).",
     "privacyHeading": "Privacy and cookies",
     "privacyWithAccounts": "No ads and no tracking. When you make an account, your email, your name, your trips, albums and photos are kept with the service that runs the accounts (Supabase), closed to everyone but you. Nothing else is collected. The only thing stored in your browser is the sign-in itself.",
-    "privacyNoBackend": "No cookies, no analytics, no ads, no tracking. There is no server: what you add while logged in — your name, trips, albums and photos — stays in this browser only, in local storage, and never leaves your device. You can download a backup of it in the account settings.",
+    "privacyNoBackend": "No analytics, ads or tracking. Your profile, trips and photos stay in this browser. Download a backup in Archive settings to keep a separate copy. Opening external links takes you to the linked website.",
     "fontsNote": "The fonts are served from this site itself, so no other company sees your visit.",
     "termsHeading": "Terms",
-    "termsIntro": "My World is a personal project, offered as it is, without any warranty. Likes and comments are demo stubs.",
+    "termsIntro": "My World is a personal project, offered as it is, without any warranty.",
     "termsWithAccounts": "Your archive is kept with your account, but download a backup now and then, and keep your own copies of the photos.",
     "termsNoBackend": "Clearing the site data deletes your archive, so keep your own copies of the photos.",
     "close": "Close"
+  },
+  "boot": {
+    "failed": "The map did not load.",
+    "retry": "Try again",
+    "crashed": "Something went wrong. Reload the page to try again."
   }
 }

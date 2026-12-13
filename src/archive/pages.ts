@@ -1,8 +1,9 @@
+import { settingsStore } from '@/state/settings';
 import type { Archive } from '@/data/archive';
 import { byDate } from '@/data/order';
 import { endpointPlace } from '@/data/trips';
 import type { Album, City, Country, Endpoint, PhotoRef, Place } from '@/data/types';
-import { MONTHS } from '@/lib/dates';
+import { monthName } from '@/lib/dates';
 import type { ArchivePage } from '@/state/app-state';
 
 /** A trip as the archive lists it; an album in no trip is a trip of its own (`real: false`). */
@@ -52,14 +53,15 @@ export const journeys = (archive: Archive): Journey[] => {
 export const journeyOfAlbum = (archive: Archive, albumId: string): Journey | undefined =>
   journeys(archive).find((journey) => journey.albums.some((album) => album.id === albumId));
 
-const month = (album: Album) => MONTHS[album.month - 1] ?? '';
+const month = (album: Album) => monthName(album.month);
 
 /** "Apr 2022", "Mar – Apr 2019" or "Oct 2017 – Jun 2020". */
 export const dateSpan = (albums: Album[]): string => {
   const sorted = [...albums].sort(byDate);
   const first = sorted[0];
   const last = sorted[sorted.length - 1];
-  if (!first || !last) return 'no albums yet';
+  if (!first || !last)
+    return settingsStore.get().language === 'ru' ? 'пока нет альбомов' : 'no albums yet';
   if (first.year === last.year) {
     return first.month === last.month
       ? `${month(first)} ${first.year}`
@@ -155,7 +157,9 @@ export const findPage = (archive: Archive, page: ArchivePage, home: Place): Page
     case 'countries':
       return {
         kind: 'countries',
-        countries: archive.countries.filter((c) => c.cities.some((city) => city.albums.length > 0)).sort(byName),
+        countries: archive.countries
+          .filter((c) => c.cities.some((city) => city.albums.length > 0))
+          .sort(byName),
       };
     case 'country': {
       const country = archive.countries.find((c) => c.id === page.id);

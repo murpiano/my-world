@@ -1,9 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appStore, INITIAL_STATE } from '@/state/app-state';
 import { logIn, logOut } from '@/state/user';
 import { goArchive } from './links';
 
 const HOME = { name: 'Kyiv', country: 'Ukraine', countryId: '804', lat: 50.45, lon: 30.52 };
+
+beforeEach(() => vi.stubGlobal('localStorage', { getItem: () => null, setItem: vi.fn() }));
+afterEach(() => vi.unstubAllGlobals());
 
 describe('goArchive', () => {
   beforeEach(() => {

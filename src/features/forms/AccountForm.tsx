@@ -8,7 +8,7 @@ import { repository } from '@/state/owner';
 import { saveAccount, userStore } from '@/state/user';
 import { BackupBox } from './BackupBox';
 import { ConfirmButton } from './ConfirmButton';
-import { accountProblem, handleProblem } from './fields';
+import { accountProblem, handleProblem, localProfileProblem } from './fields';
 import { PlaceField } from './PlaceField';
 import { Acts, Btn, Field, Note, Row, Sheet } from './Sheet';
 
@@ -26,18 +26,20 @@ export function AccountForm({ archive, onClose }: { archive: Archive; onClose: (
   const [error, setError] = useState<string | null>(null);
   if (!user) return null;
 
-  const problem =
-    accountProblem(
-      {
-        name,
-        email,
-        password: pass,
-        again,
-        home,
-        passwordOptional: true,
-      },
-      tr,
-    ) ?? handleProblem(handle, tr);
+  const remote = Boolean(backend());
+  const problem = remote
+    ? (accountProblem(
+        {
+          name,
+          email,
+          password: pass,
+          again,
+          home,
+          passwordOptional: true,
+        },
+        tr,
+      ) ?? handleProblem(handle, tr))
+    : localProfileProblem(name, home, tr);
   const submit = async () => {
     if (problem || !home || busy) return;
     const { name: city, country, countryId, lat, lon } = home;
@@ -60,7 +62,12 @@ export function AccountForm({ archive, onClose }: { archive: Archive; onClose: (
         return;
       }
     } else {
-      saveAccount(fields);
+      try {
+        saveAccount(fields);
+      } catch {
+        setError(tr('forms.profileSaveFailed'));
+        return;
+      }
     }
     onClose();
     // the home base moves the house on the globe and every flight that starts from it
@@ -68,7 +75,11 @@ export function AccountForm({ archive, onClose }: { archive: Archive; onClose: (
   };
 
   return (
-    <Sheet title={tr('forms.accountTitle')} lead={tr('forms.accountLead')} onClose={onClose}>
+    <Sheet
+      title={tr(remote ? 'forms.accountTitle' : 'forms.localSettingsTitle')}
+      lead={tr(remote ? 'forms.accountLead' : 'forms.localStorageNote')}
+      onClose={onClose}
+    >
       <Field label={tr('forms.name')} htmlFor="fName">
         <input
           id="fName"
@@ -77,16 +88,18 @@ export function AccountForm({ archive, onClose }: { archive: Archive; onClose: (
           onChange={(event) => setName(event.target.value)}
         />
       </Field>
-      <Field label={tr('forms.email')} htmlFor="fMail">
-        <input
-          id="fMail"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-      </Field>
-      {backend() && (
+      {remote && (
+        <Field label={tr('forms.email')} htmlFor="fMail">
+          <input
+            id="fMail"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </Field>
+      )}
+      {remote && (
         <Field label={tr('forms.publicHandle')} htmlFor="fHandle">
           <input
             id="fHandle"
@@ -99,27 +112,35 @@ export function AccountForm({ archive, onClose }: { archive: Archive; onClose: (
           </small>
         </Field>
       )}
-      <Row>
-        <Field label={tr('forms.newPassword')} htmlFor="fPass">
-          <input
-            id="fPass"
-            type="password"
-            autoComplete="new-password"
-            value={pass}
-            onChange={(event) => setPass(event.target.value)}
-          />
-        </Field>
-        <Field label={tr('forms.repeatIt')} htmlFor="fPass2">
-          <input
-            id="fPass2"
-            type="password"
-            autoComplete="new-password"
-            value={again}
-            onChange={(event) => setAgain(event.target.value)}
-          />
-        </Field>
-      </Row>
-      <PlaceField id="fHome" label={tr('forms.homeBase')} archive={archive} value={home} onPick={setHome} />
+      {remote && (
+        <Row>
+          <Field label={tr('forms.newPassword')} htmlFor="fPass">
+            <input
+              id="fPass"
+              type="password"
+              autoComplete="new-password"
+              value={pass}
+              onChange={(event) => setPass(event.target.value)}
+            />
+          </Field>
+          <Field label={tr('forms.repeatIt')} htmlFor="fPass2">
+            <input
+              id="fPass2"
+              type="password"
+              autoComplete="new-password"
+              value={again}
+              onChange={(event) => setAgain(event.target.value)}
+            />
+          </Field>
+        </Row>
+      )}
+      <PlaceField
+        id="fHome"
+        label={tr('forms.homeBase')}
+        archive={archive}
+        value={home}
+        onPick={setHome}
+      />
       <BackupBox archive={archive} />
       <Acts>
         <ConfirmButton
@@ -128,7 +149,8 @@ export function AccountForm({ archive, onClose }: { archive: Archive; onClose: (
           onConfirm={() => {
             void repository()
               ?.clear()
-              .then(() => location.reload());
+              .then(() => location.reload())
+              .catch(() => setError(tr('forms.resetFailed')));
           }}
         />
         <Btn onClick={onClose}>{tr('forms.cancel')}</Btn>
@@ -139,7 +161,7 @@ export function AccountForm({ archive, onClose }: { archive: Archive; onClose: (
       <Note>
         {error ??
           problem ??
-          (backend() ? tr('forms.emailChangeNote') : tr('forms.passwordNotStoredNote'))}
+          (backend() ? tr('forms.emailChangeNote') : tr('forms.localStorageNote'))}
       </Note>
     </Sheet>
   );

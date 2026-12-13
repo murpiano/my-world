@@ -69,7 +69,10 @@ describe('accountProblem', () => {
       accountProblem({ ...good, password: '123', again: '123', passwordOptional: true }, tr),
     ).toMatch(/password/);
     expect(
-      accountProblem({ ...good, password: 'secret1', again: 'secret2', passwordOptional: true }, tr),
+      accountProblem(
+        { ...good, password: 'secret1', again: 'secret2', passwordOptional: true },
+        tr,
+      ),
     ).toMatch(/do not match/);
   });
 });

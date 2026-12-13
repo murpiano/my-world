@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Header } from '@/features/header';
 import { loadWorld } from './boot';
 import { currentRoute } from './route';
@@ -14,6 +15,7 @@ type Boot = { status: 'loading' } | { status: 'ready'; world: World } | { status
 const route = currentRoute();
 
 export function App() {
+  const { t: tr } = useTranslation();
   const [boot, setBoot] = useState<Boot>({ status: 'loading' });
   // the world is built only once the splash lets it in, so building it cannot make the intro stutter
   const [stageUp, setStageUp] = useState(false);
@@ -36,16 +38,21 @@ export function App() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [standalonePhoto]);
 
   // the profile page is a plain list, not the globe: no world to build, no splash to wait for
   if (route.kind === 'profile') return <SharedView route={route} />;
   // one shared photo is a picture, not a journey: no globe for it either
-  if (route.kind === 'shared' && route.content === 'photo') return <SharedPhotoView route={route} />;
+  if (route.kind === 'shared' && route.content === 'photo')
+    return <SharedPhotoView route={route} />;
 
   // a shared link that is private, revoked, or simply wrong comes back with nothing in it:
   // say so plainly instead of showing an empty globe
-  if (route.kind === 'shared' && boot.status === 'ready' && boot.world.archive.albums.length === 0) {
+  if (
+    route.kind === 'shared' &&
+    boot.status === 'ready' &&
+    boot.world.archive.albums.length === 0
+  ) {
     return <Away />;
   }
 
@@ -55,9 +62,9 @@ export function App() {
       {boot.status !== 'failed' && <Splash ready={boot.status === 'ready'} onRelease={letIn} />}
       {boot.status === 'failed' && (
         <div className={styles.boot} role="alert">
-          <p>The map did not load.</p>
+          <p>{tr('boot.failed')}</p>
           <button type="button" onClick={() => location.reload()}>
-            Try again
+            {tr('boot.retry')}
           </button>
         </div>
       )}

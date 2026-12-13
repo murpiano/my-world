@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import styles from './App.module.css';
@@ -16,13 +17,18 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { broke: b
 
   override render() {
     if (!this.state.broke) return this.props.children;
-    return (
-      <div className={styles.boot} role="alert">
-        <p>Something broke.</p>
-        <button type="button" onClick={() => location.reload()}>
-          Try again
-        </button>
-      </div>
-    );
+    return <Failure />;
   }
+}
+
+function Failure() {
+  const { t: tr } = useTranslation();
+  return (
+    <div className={styles.boot} role="alert">
+      <p>{tr('boot.crashed')}</p>
+      <button type="button" onClick={() => location.reload()}>
+        {tr('boot.retry')}
+      </button>
+    </div>
+  );
 }

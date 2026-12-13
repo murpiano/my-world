@@ -1,6 +1,6 @@
 {
   "name": "my-world",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "A personal travel archive on a night globe: places, albums, and a plane that flies the trips in order.",
@@ -22,7 +22,8 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "db:start": "supabase start -x studio,imgproxy,realtime,logflare,vector,supavisor,postgres-meta,mailpit",
     "db:stop": "supabase stop",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:local": "playwright test --config e2e/portfolio.config.ts"
   },
   "engines": {
     "node": ">=22.12"

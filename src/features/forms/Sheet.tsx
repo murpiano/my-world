@@ -17,12 +17,44 @@ export function Sheet({
   const sheet = useRef<HTMLDivElement>(null);
   const heading = `sheet-${title.replace(/\W+/g, '-').toLowerCase()}`;
 
-  // the first field takes the cursor, once the sheet has slid in
   useEffect(() => {
-    const id = setTimeout(() => {
-      sheet.current?.querySelector<HTMLElement>('input:not([type=file]), textarea')?.focus();
-    }, 80);
-    return () => clearTimeout(id);
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const element = sheet.current;
+    if (!element) return;
+    const targets = () =>
+      [
+        ...element.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), a[href], input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
+        ),
+      ].filter((target) => target.getClientRects().length > 0);
+    const id = setTimeout(() => (targets()[0] ?? element).focus(), 80);
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const list = targets();
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (!first || !last) {
+        event.preventDefault();
+        element.focus();
+        return;
+      }
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || document.activeElement === element)
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    element.addEventListener('keydown', trap);
+    return () => {
+      clearTimeout(id);
+      element.removeEventListener('keydown', trap);
+      previous?.focus();
+    };
   }, []);
 
   return (
@@ -32,7 +64,14 @@ export function Sheet({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={styles.sheet} ref={sheet} role="dialog" aria-modal="true" aria-labelledby={heading}>
+      <div
+        className={styles.sheet}
+        ref={sheet}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={heading}
+      >
         <h3 id={heading}>{title}</h3>
         {lead && <Lead>{lead}</Lead>}
         {children}
@@ -96,6 +135,7 @@ export function Btn({
   variant,
   armed,
   className,
+  onClick,
   ...rest
 }: {
   variant?: 'main' | 'danger';
@@ -110,6 +150,7 @@ export function Btn({
       type="button"
       className={[styles.btn, variantClass, armedClass, className].filter(Boolean).join(' ')}
       {...rest}
+      onClick={onClick}
     />
   );
 }

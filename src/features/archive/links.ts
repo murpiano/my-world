@@ -24,7 +24,7 @@ export const goArchive = (page: ArchivePage) => {
     // the demo traveller has no archive of their own to show
     openForm(appStore, {
       kind: 'login',
-      why: 'Log in to open your archive. Until then the globe runs a demo traveller.',
+      why: 'archive.openOwnNote',
     });
     return;
   }

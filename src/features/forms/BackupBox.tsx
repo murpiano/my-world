@@ -42,7 +42,14 @@ export function BackupBox({ archive }: { archive: Archive }) {
   const choose = async (file: File | undefined) => {
     if (!file) return;
     setNote(null);
-    const backup = readBackup(await file.text());
+    let backup: Backup | null;
+    try {
+      backup = readBackup(await file.text());
+    } catch {
+      setPending(null);
+      setNote(tr('forms.notABackup'));
+      return;
+    }
     if (!backup) {
       setPending(null);
       setNote(tr('forms.notABackup'));

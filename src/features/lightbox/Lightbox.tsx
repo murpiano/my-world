@@ -13,7 +13,6 @@ import { appStore } from '@/state/app-state';
 import type { PhotoView, Rect } from '@/state/app-state';
 import { closePhoto, finishPhoto, stepPhoto, toggleSlideshow } from '@/state/layers';
 import { SETTING_LIMITS, settingsStore } from '@/state/settings';
-import { commentPhoto, likePhoto, socialFor, socialStore } from '@/state/social';
 import { useStore } from '@/state/store';
 import { indexAt, slidePositions, stepDelta } from './carousel';
 import { flyTransform } from './fit';
@@ -34,7 +33,7 @@ export function Lightbox({ world }: { world: World }) {
 }
 
 function PhotoWindow({ world, photo, album }: { world: World; photo: PhotoView; album: Album }) {
-  const { t: tr, i18n } = useTranslation();
+  const { t: tr } = useTranslation();
   const stage = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; used: boolean; touch: boolean } | null>(null);
   // how far a finger has pulled the row, while it is down
@@ -51,8 +50,6 @@ function PhotoWindow({ world, photo, album }: { world: World; photo: PhotoView; 
   const count = album.photos.length;
   const current = album.photos[photo.index];
   const key = current ? photoKey(current) : '';
-  const kept = useStore(socialStore, (s) => s.byKey.get(key));
-  const social = kept ?? socialFor(key);
 
   // the window fades in over the world
   useEffect(() => {
@@ -225,11 +222,7 @@ function PhotoWindow({ world, photo, album }: { world: World; photo: PhotoView; 
             </button>
           </>
         )}
-        <div
-          className={styles.bar}
-          data-lightbox-bar
-          onClick={(event) => event.stopPropagation()}
-        >
+        <div className={styles.bar} data-lightbox-bar onClick={(event) => event.stopPropagation()}>
           {count > 1 && (
             <button
               type="button"
@@ -252,7 +245,9 @@ function PhotoWindow({ world, photo, album }: { world: World; photo: PhotoView; 
                   settingsStore.set({ slideSeconds: Number(event.target.value) })
                 }
               />
-              <output>{slideSeconds} s</output>
+              <output>
+                {slideSeconds} {tr('header.seconds')}
+              </output>
             </label>
           )}
           <span>
@@ -293,62 +288,8 @@ function PhotoWindow({ world, photo, album }: { world: World; photo: PhotoView; 
             {current ? creditLine(current, album.city, world.credits) : ''}
           </p>
         </aside>
-        <aside className={styles.social}>
-          <button
-            type="button"
-            className={`${styles.like}${social.liked ? ` ${styles.isOn}` : ''}`}
-            aria-pressed={social.liked}
-            onClick={() => likePhoto(key)}
-          >
-            <i>♥</i>
-            <span>{social.likes.toLocaleString(i18n.language)}</span>
-          </button>
-          <h4>{tr('lightbox.comments', { count: social.comments.length })}</h4>
-          <div className={styles.comments}>
-            {social.comments.map((comment, i) => (
-              <div key={i} className={styles.comment}>
-                <b>{comment.who}</b>
-                <small>{comment.when}</small>
-                <p>{comment.text}</p>
-              </div>
-            ))}
-          </div>
-          <CommentForm onSend={(text) => commentPhoto(key, text)} />
-          <div className={styles.demo}>{tr('lightbox.demoComments')}</div>
-        </aside>
       </div>
     </div>
-  );
-}
-
-function CommentForm({ onSend }: { onSend: (text: string) => void }) {
-  const { t: tr } = useTranslation();
-  const [text, setText] = useState('');
-  const send = () => {
-    onSend(text);
-    setText('');
-  };
-  return (
-    <form
-      className={styles.form}
-      onSubmit={(event) => {
-        event.preventDefault();
-        send();
-      }}
-    >
-      <textarea
-        value={text}
-        placeholder={tr('lightbox.addComment')}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.shiftKey) {
-            event.preventDefault();
-            send();
-          }
-        }}
-      />
-      <button type="submit">{tr('lightbox.post')}</button>
-    </form>
   );
 }
 
@@ -380,7 +321,11 @@ function Slide({ src, offset, from }: { src: string | null; offset: number; from
     <div
       ref={slide}
       className={`${styles.slide}${
-        offset === 0 ? ` ${styles.isCurrent}` : distance === 1 ? ` ${styles.isNear}` : ` ${styles.isFar}`
+        offset === 0
+          ? ` ${styles.isCurrent}`
+          : distance === 1
+            ? ` ${styles.isNear}`
+            : ` ${styles.isFar}`
       }`}
       data-current={offset === 0 ? '' : undefined}
       style={{ '--offset': offset } as CSSProperties}

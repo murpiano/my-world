@@ -11,6 +11,7 @@ const PORT = 4173;
  */
 export default defineConfig({
   testDir: 'e2e',
+  testMatch: 'sharing.spec.ts',
   // every test makes its own accounts, but one browser at a time keeps the local stack calm
   workers: 1,
   timeout: 120_000,

@@ -548,3 +548,63 @@
     transform: none;
   }
 }
+
+@media (orientation: landscape) and (height <= 500px) {
+  .panel,
+  .panel.isLow {
+    top: var(--space-64);
+    bottom: calc(96px + var(--safe-bottom));
+    left: max(var(--space-16), var(--safe-left));
+    right: auto;
+    width: min(280px, 36vw);
+    display: block;
+    overflow-y: auto;
+    pointer-events: auto;
+    padding-right: var(--space-8);
+  }
+  .close {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    top: 0;
+    right: var(--space-8);
+    width: 36px;
+    height: 36px;
+    z-index: 3;
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text);
+    pointer-events: auto;
+  }
+  .years {
+    margin: 0 var(--space-48) var(--space-8) 0;
+    gap: var(--space-4);
+  }
+  .stack .card.cur .title {
+    display: none;
+  }
+  .stack {
+    width: min(100%, 150px);
+    height: min(24dvh, 100px);
+  }
+  .caption {
+    margin-top: var(--space-8);
+    min-width: 0;
+  }
+  .place {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+  }
+  .when {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .route,
+  .status {
+    display: none;
+  }
+  .trip {
+    margin-top: var(--space-4);
+  }
+}

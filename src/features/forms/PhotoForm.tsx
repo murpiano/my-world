@@ -38,6 +38,7 @@ export function PhotoForm({
       <Field label={tr('forms.caption')} htmlFor="fCap">
         <textarea
           id="fCap"
+          className="resize-none"
           placeholder={photoNote(photo)}
           value={caption}
           onChange={(event) => setText(event.target.value)}

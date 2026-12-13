@@ -28,3 +28,7 @@ body {
 button {
   color: inherit;
 }
+
+.resize-none {
+  resize: none;
+}

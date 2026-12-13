@@ -1,3 +1,4 @@
+import { settingsStore } from '@/state/settings';
 import { monthYear } from '@/lib/dates';
 import { seedOf } from './order';
 import type { Album, PhotoRef } from './types';
@@ -14,14 +15,6 @@ export interface Social {
   comments: Comment[];
 }
 
-const NOTES = [
-  'Mostly mornings, before the crowds.',
-  'Shot on a phone and an old 35 mm camera.',
-  'Three days of rain, then one afternoon of light.',
-  'Walked everywhere; the feet still remember.',
-  'A short trip that felt long, in the good way.',
-  'Friends, late dinners, too many photos of doors.',
-];
 const PEOPLE = ['Mira', 'Tom', 'Aiko', 'Lucas', 'Nadia', 'Oskar', 'Leila', 'Sam'];
 const LINES = [
   'This light!',
@@ -33,17 +26,6 @@ const LINES = [
   'Beautiful frame.',
   'Where exactly is this?',
 ];
-const PHOTO_NOTES = [
-  'Early light over the rooftops.',
-  'The street we kept coming back to.',
-  'Nobody else around, for a minute.',
-  'Taken on the walk back.',
-  'The view from our window.',
-  'Waiting for the tram.',
-  'Last evening there.',
-  'Found this by getting lost.',
-];
-
 const pick = (list: readonly string[], n: number): string => list[n % list.length] ?? '';
 
 export const photoKey = (photo: PhotoRef): string =>
@@ -78,10 +60,16 @@ export const addComment = (social: Social, text: string): Social => {
   };
 };
 
-/** The album's description: demo text until the owner writes one. */
+/** Factual metadata; captions belong to the archive's owner. */
 export const describeAlbum = (album: Album): string =>
-  `${album.photoCount} photo${album.photoCount === 1 ? '' : 's'} from ${album.city.name}, ${monthYear(album)}. ${pick(NOTES, seedOf(album.title))}`;
+  settingsStore.get().language === 'ru'
+    ? `${album.city.name} · ${monthYear(album)} · фотографий: ${album.photoCount}`
+    : `${album.photoCount} photo${album.photoCount === 1 ? '' : 's'} from ${album.city.name}, ${monthYear(album)}.`;
 
-/** The photo's own line: the owner's caption, otherwise a demo line. */
 export const photoNote = (photo: PhotoRef): string =>
-  photo.caption ?? pick(PHOTO_NOTES, seedOf(photoKey(photo)));
+  photo.caption ??
+  (photo.kind === 'own'
+    ? photo.name
+    : settingsStore.get().language === 'ru'
+      ? 'Фото из демонстрации'
+      : 'Demo photograph');

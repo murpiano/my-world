@@ -84,7 +84,7 @@ export function RemoteLoginForm({
   return (
     <Sheet
       title={making ? tr('forms.makeAnAccount') : tr('forms.logInTitle')}
-      lead={`${why ? `${why} ` : ''}${making ? tr('forms.loginLead') : tr('forms.remoteLoginLead')}`}
+      lead={`${why ? `${tr(why)} ` : ''}${making ? tr('forms.loginLead') : tr('forms.remoteLoginLead')}`}
       onClose={onClose}
     >
       {making && (
@@ -119,7 +119,13 @@ export function RemoteLoginForm({
         />
       </Field>
       {making && (
-        <PlaceField id="fHome" label={tr('forms.homeBase')} archive={archive} value={home} onPick={setHome} />
+        <PlaceField
+          id="fHome"
+          label={tr('forms.homeBase')}
+          archive={archive}
+          value={home}
+          onPick={setHome}
+        />
       )}
       <Acts>
         <Btn

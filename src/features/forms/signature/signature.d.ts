@@ -1,1 +1,1 @@
-export function attachSignature(element: HTMLAnchorElement): (() => void) | undefined;
+export function attachSignature(element: HTMLElement): (() => void) | undefined;

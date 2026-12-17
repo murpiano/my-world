@@ -39,18 +39,25 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  prune:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
       - name: Keep only the current Pages deployment
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --output /dev/null "${{ steps.deployment.outputs.page_url }}"
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --output /dev/null "${{ needs.deploy.outputs.page_url }}"
           mapfile -t deployment_ids < <(gh api -X GET "repos/${GITHUB_REPOSITORY}/deployments?environment=github-pages&per_page=100" --paginate --jq '.[].id')
           current_id="${deployment_ids[0]}"
           current_sha="$(gh api -X GET "repos/${GITHUB_REPOSITORY}/deployments/${current_id}" --jq '.sha')"

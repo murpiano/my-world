@@ -8,11 +8,13 @@ export function Sheet({
   lead,
   onClose,
   children,
+  focusDialogOnOpen = false,
 }: {
   title: string;
   lead?: string;
   onClose: () => void;
   children: ReactNode;
+  focusDialogOnOpen?: boolean;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
   const heading = `sheet-${title.replace(/\W+/g, '-').toLowerCase()}`;
@@ -27,7 +29,9 @@ export function Sheet({
           'button:not(:disabled), a[href], input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
         ),
       ].filter((target) => target.getClientRects().length > 0);
-    const id = setTimeout(() => (targets()[0] ?? element).focus(), 80);
+    const id = setTimeout(() => {
+      (focusDialogOnOpen ? element : (targets()[0] ?? element)).focus();
+    }, 80);
     const trap = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
       const list = targets();
@@ -55,7 +59,7 @@ export function Sheet({
       element.removeEventListener('keydown', trap);
       previous?.focus();
     };
-  }, []);
+  }, [focusDialogOnOpen]);
 
   return (
     <div

@@ -14,7 +14,12 @@ const link = (href: string, text: string) => (
 export function AboutForm({ onClose }: { onClose: () => void }) {
   const { t: tr } = useTranslation();
   return (
-    <Sheet title={tr('header.brand')} lead={tr('header.tagline')} onClose={onClose}>
+    <Sheet
+      title={tr('header.brand')}
+      lead={tr('header.tagline')}
+      onClose={onClose}
+      focusDialogOnOpen
+    >
       <div className={styles.about}>
         <section>
           <h4>{tr('about.madeByHeading')}</h4>

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import markup from './signature.html?raw';
-import { attachMurpianoSignature } from './murpianoSignature';
+import { attachMurpianoSignature } from './signature.js';
 import './signature.css';
 import styles from './Signature.module.css';
 

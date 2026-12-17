@@ -130,17 +130,18 @@ for (const viewport of [
   });
 }
 
-test('touch signature animates, opens the profile and respects reduced motion', async ({
+test('desktop signature responds to hover, opens the profile and respects reduced motion', async ({
   page,
 }) => {
   await ready(page);
   await menu(page, /^About/);
   const signature = page.getByRole('link', { name: 'Authored by murpiano — GitHub profile' });
   await expect(signature).toBeVisible();
+  await signature.hover();
   await expect(signature).toHaveClass(/mp-signature--awake/);
+  await expect(signature).toHaveClass(/mp-signature--paw-visible/);
   const opened = page.waitForEvent('popup');
   await signature.click();
-  await expect(signature).toHaveClass(/mp-signature--hunt/);
   const popup = await opened;
   await expect.poll(() => popup.url()).toContain('github.com/murpiano');
   await popup.close();

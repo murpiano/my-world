@@ -7,7 +7,6 @@
 My World keeps your travel photos and trips on an interactive globe in your browser, on a computer or phone. Explore the sample journey or create a personal archive stored on your device.
 
 [![CI](https://github.com/murpiano/my-world/actions/workflows/ci.yml/badge.svg)](https://github.com/murpiano/my-world/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/murpiano/my-world?color=informational)](https://github.com/murpiano/my-world/releases/tag/v1.0.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
 [Demo](https://murpiano.github.io/my-world/)

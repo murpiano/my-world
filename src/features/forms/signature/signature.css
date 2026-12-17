@@ -1,5 +1,4 @@
-/* Canonical murpiano desktop signature, fixed brand palette. */
-  .mp-signature-zone {
+.mp-signature-zone {
     /* Same footprint as the plaque, not bigger — but never transformed
        itself. The lift below moves only the inner .mp-signature, so a
        stationary cursor can never be nudged out from under the hover
@@ -119,6 +118,29 @@
     opacity: 0;
     pointer-events: none;
     z-index: 1;
+  }
+
+  .mp-signature__imprint {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    top: 0;
+    width: 20px;
+    height: 25px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(var(--imprint-x, 0px), var(--imprint-y, 0px));
+  }
+  .mp-signature-zone .mp-signature--reacting {
+    cursor: none;
+    transform: translateY(-2px);
+  }
+  .mp-signature--imprinted .mp-signature__imprint { opacity: 1; }
+  .mp-signature--reacting-near .mp-cat--pads { opacity: 1; }
+  .mp-signature--reacting .mp-eye-l,
+  .mp-signature--reacting .mp-eye-r {
+    fill: #ff6257;
+    filter: drop-shadow(0 0 1.5px #ff4545) drop-shadow(0 0 4px #e92727);
   }
 
   .mp-signature--awake .mp-cat--idle { opacity: 0; }

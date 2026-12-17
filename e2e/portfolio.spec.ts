@@ -137,24 +137,18 @@ test('desktop signature responds to hover, opens the profile and respects reduce
   await menu(page, /^About/);
   const signature = page.getByRole('link', { name: 'Authored by murpiano — GitHub profile' });
   await expect(signature).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeFocused();
+  await expect(signature).not.toHaveClass(/mp-signature--awake/);
   await signature.hover();
   await expect(signature).toHaveClass(/mp-signature--awake/);
   await expect(signature).toHaveClass(/mp-signature--paw-visible/);
-  const opened = page.waitForEvent('popup');
   await signature.click();
-  const popup = await opened;
-  await expect.poll(() => popup.url()).toContain('github.com/murpiano');
-  await popup.close();
-  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page).toHaveURL(/github\.com\/murpiano/);
+  await ready(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await menu(page, /^About/);
-  const reducedPopup = page.waitForEvent('popup');
   await signature.click();
-  const next = await reducedPopup;
-  await expect.poll(() => next.url()).toContain('github.com/murpiano');
-  await next.close();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page).toHaveURL(/github\.com\/murpiano/);
 });
 
 test('landscape photo viewer keeps adjacent slides away from captions', async ({ page }) => {

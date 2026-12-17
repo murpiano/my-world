@@ -140,8 +140,8 @@ test('touch signature animates, opens the profile and respects reduced motion', 
   await expect(signature).toHaveClass(/mp-signature--awake/);
   const opened = page.waitForEvent('popup');
   await signature.click();
-  const popup = await opened;
   await expect(signature).toHaveClass(/mp-signature--hunt/);
+  const popup = await opened;
   await expect.poll(() => popup.url()).toContain('github.com/murpiano');
   await popup.close();
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();

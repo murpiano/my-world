@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  deployments: write
 
 concurrency:
   group: pages
@@ -44,3 +45,19 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Keep only the current Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --output /dev/null "${{ steps.deployment.outputs.page_url }}"
+          mapfile -t deployment_ids < <(gh api -X GET "repos/${GITHUB_REPOSITORY}/deployments?environment=github-pages&per_page=100" --paginate --jq '.[].id')
+          current_id="${deployment_ids[0]}"
+          current_sha="$(gh api -X GET "repos/${GITHUB_REPOSITORY}/deployments/${current_id}" --jq '.sha')"
+          test "$current_sha" = "$GITHUB_SHA"
+          current_state="$(gh api -X GET "repos/${GITHUB_REPOSITORY}/deployments/${current_id}/statuses" --jq '.[0].state')"
+          test "$current_state" = success
+          for old_id in "${deployment_ids[@]:1}"; do
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/deployments/${old_id}/statuses" -f state=inactive > /dev/null
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/deployments/${old_id}" > /dev/null
+          done

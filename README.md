@@ -107,4 +107,4 @@ Local browser tests cover archive creation, photo persistence, backup restoratio
 
 ---
 
-<sub>Authored by murpiano</sub>
+<a href="https://github.com/murpiano"><img src="resources/murpiano-signature.gif" alt="Authored by murpiano" height="95"></a>

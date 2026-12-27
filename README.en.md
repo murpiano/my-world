@@ -104,7 +104,6 @@ Local browser tests cover archive creation, photo persistence, backup restoratio
 - Clearing site data removes the local archive. Keep backups and original photographs; imported photos are resized and recompressed.
 - Simultaneous editing in multiple tabs is not supported. Use one editing tab at a time.
 - Demonstration place names, trip names and album titles remain in their original language.
-- This is a portfolio project with a fixed feature set. Future maintenance focuses on defects and dependencies.
 
 ---
 

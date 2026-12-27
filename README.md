@@ -1,53 +1,55 @@
 <h1>My World</h1>
 
-<p><img src="docs/screenshot.png" width="100%" alt="A night globe with a travel album and a journey timeline"></p>
+Русский&emsp;[English](README.en.md)
+
+<p><img src="docs/screenshot-ru.png" width="100%" alt="Ночной глобус, альбом путешествия и временная шкала"></p>
 
 ---
 
-My World keeps your travel photos and trips on an interactive globe in your browser, on a computer or phone. Explore the sample journey or create a personal archive stored on your device.
+My World хранит фотографии и маршруты путешествий на интерактивном глобусе в браузере компьютера или телефона. Посмотрите пример путешествия или создайте личный архив на своём устройстве.
 
 [![CI](https://github.com/murpiano/my-world/actions/workflows/ci.yml/badge.svg)](https://github.com/murpiano/my-world/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
+[![Лицензия: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Demo](https://murpiano.github.io/my-world/)
+[Демонстрация](https://murpiano.github.io/my-world/)
 
-[What you can do](#what-you-can-do)&emsp;[Install](#install)&emsp;[Requirements](#requirements)&emsp;[Rough edges](#rough-edges)
+[Возможности](#возможности)&emsp;[Установка](#установка)&emsp;[Требования](#требования)&emsp;[Ограничения](#ограничения)
 
-## What you can do
+## Возможности
 
-Drag the globe, zoom in, and select a city to see its photographs. Press Play to fly through the journeys, or choose a year or range on the timeline. Open your own archive with a name and home city, then add trips, albums, captions and photographs. Images are resized to a maximum long side of 1600 pixels and stored as JPEG. Download a backup including your uploaded photographs, and restore it in another browser. Switch between English and Russian in Settings; touch controls work in portrait and landscape layouts.
+Вращайте глобус, меняйте масштаб и выбирайте город, чтобы посмотреть фотографии. Запустите воспроизведение путешествий или выберите год либо диапазон на временной шкале. Создайте свой архив: укажите имя и домашний город, добавьте поездки, альбомы, подписи и фотографии. Изображения уменьшаются до 1600 пикселей по длинной стороне и сохраняются в JPEG. Резервную копию вместе с загруженными фотографиями можно скачать и восстановить в другом браузере. В настройках доступны русский и английский языки; сенсорное управление работает в портретной и альбомной ориентации.
 
-## Screenshots
+## Скриншоты
 
-<p><img src="docs/screenshot-landscape.png" width="100%" alt="Compact landscape layout with the album and timeline in separate areas"></p>
+<p><img src="docs/screenshot-landscape-ru.png" width="100%" alt="Компактный альбомный режим с отдельными областями альбома и временной шкалы"></p>
 
-## How it works
+## Как это работает
 
-### A globe that unrolls
+### Глобус, который разворачивается в карту
 
-The canvas projection in `src/geo/projection.ts` blends a globe into a flat map. Quaternion rotation follows dragging without a pole lock. Map geometry and demonstration photographs are bundled with the site; no map-tile service is needed.
+Проекция в `src/geo/projection.ts` плавно превращает глобус в плоскую карту. Вращение через кватернионы позволяет перетаскивать его без блокировки на полюсах. Геометрия карты и демонстрационные фотографии входят в сайт; сервис картографических тайлов не нужен.
 
-### One animation clock
+### Единый цикл анимации
 
-`src/engine/engine.ts` owns the frame loop; `src/tour/director.ts` calculates the flights and tour transitions. React receives state changes rather than rendering every frame. Forms and the photo viewer pause the world clock.
+`src/engine/engine.ts` управляет кадрами, а `src/tour/director.ts` рассчитывает перелёты и переходы между путешествиями. React получает изменения состояния, а не перерисовывает каждый кадр. Формы и просмотр фотографий приостанавливают анимацию мира.
 
-### A local archive
+### Локальный архив
 
-`src/data/local-repository.ts` stores archive metadata in localStorage and photographs in IndexedDB. Backups include both. Restore stages new photographs before replacing the archive, so a failed write preserves the previous collection. The published site deliberately runs without cloud accounts; the optional Supabase implementation remains documented in [supabase/](supabase/README.md) for separate deployments.
+`src/data/local-repository.ts` хранит сведения об архиве в localStorage, фотографии – в IndexedDB. Резервные копии включают оба вида данных. Восстановление сначала записывает новые фотографии и только затем заменяет архив, поэтому ошибка записи сохраняет предыдущую коллекцию. Опубликованный сайт работает без облачных аккаунтов. Необязательная реализация на Supabase описана в [supabase/](supabase/README.md) для отдельных развёртываний.
 
-## Install
+## Установка
 
-### For users
+### Для пользователей
 
-[Demo](https://murpiano.github.io/my-world/)
+[Демонстрация](https://murpiano.github.io/my-world/)
 
-Open the site in a browser; no installation or registration is required. Press Play to explore, or choose **Menu → Open my archive**, enter your name and select your home city. The first personal archive starts with a copy of the demo.
+Откройте сайт в браузере: установка и регистрация не нужны. Запустите воспроизведение или выберите **Меню → Открыть мой архив**, укажите имя и домашний город. Первый личный архив создаётся из копии демонстрационного.
 
-Changes stay in this browser. Use **Menu → Archive settings → Download backup** before clearing site data or moving to another device. **Back to demo** preserves your archive; opening your archive again returns to the saved collection. Reload the page to receive a published update.
+Изменения остаются в этом браузере. Перед очисткой данных сайта или переходом на другое устройство скачайте резервную копию через настройки архива в меню. Возврат к демонстрации сохраняет ваш архив: при повторном открытии вы увидите сохранённую коллекцию. Чтобы получить опубликованное обновление, перезагрузите страницу.
 
-### For developers
+### Для разработчиков
 
-Requires Node.js 22.12 or newer and npm.
+Нужны Node.js 22.12 или новее и npm.
 
 ```bash
 git clone https://github.com/murpiano/my-world.git
@@ -57,34 +59,34 @@ npm run build
 npm run preview
 ```
 
-The build is written to `dist/`; the preview opens at `http://127.0.0.1:3001`. Use `npm run dev` for development. A fresh checkout uses local storage without configuration. For GitHub Pages builds set `VITE_BASE=/my-world/`. Set both Supabase values in `.env.local` only for an intentional backend deployment; see [.env.example](.env.example). The public deployment explicitly leaves them empty.
+Сборка сохраняется в `dist/`, предварительный просмотр доступен по адресу `http://127.0.0.1:3001`. Для разработки используйте `npm run dev`. После клонирования локальное хранение работает без настройки. Для GitHub Pages задайте `VITE_BASE=/my-world/`. Оба параметра Supabase в `.env.local` заполняйте только для отдельного развёртывания с backend; см. [.env.example](.env.example). В публичной версии они явно оставлены пустыми.
 
-## System access
+## Доступ к системе
 
-| What it touches | Why |
+| К чему обращается | Зачем |
 |---|---|
-| Browser localStorage | Saves the local profile, archive metadata, language and playback settings. |
-| Browser IndexedDB | Keeps photographs selected by the user. |
-| Selected files and browser downloads | Imports photographs or backups; exports a backup on request. |
-| Site network requests | Loads the app, bundled maps, photos, fonts and city search data. |
-| External links | Opens the author profile, contact or source pages when selected. |
+| localStorage браузера | Хранит локальный профиль, сведения об архиве, язык и настройки воспроизведения. |
+| IndexedDB браузера | Хранит выбранные пользователем фотографии. |
+| Выбранные файлы и загрузки браузера | Импортирует фотографии и резервные копии; по запросу экспортирует копию. |
+| Сетевые запросы сайта | Загружает приложение, карты, фотографии, шрифты и данные поиска городов. |
+| Внешние ссылки | По выбору пользователя открывает профиль автора, контакты или исходный код. |
 
-The published local mode does not upload your archive or photographs.
+В опубликованном локальном режиме архив и фотографии не отправляются на сервер.
 
-## Requirements
+## Требования
 
-A current browser with JavaScript, Canvas and IndexedDB enabled. Internet access is needed to load the site; offline installation is not provided. Allow site storage to save a personal archive. Chromium is covered by automated browser tests; real-device Safari and Firefox verification is not claimed.
+Современный браузер с включёнными JavaScript, Canvas и IndexedDB. Для загрузки сайта нужен интернет; установка для работы без сети не предусмотрена. Разрешите хранение данных сайта для личного архива. Chromium проверяется автоматическими браузерными тестами; проверка Safari и Firefox на реальных устройствах не заявляется.
 
-## Settings
+## Настройки
 
-| What | Where |
+| Данные | Расположение |
 |---|---|
-| Language and playback speed | Settings button on the globe; `my-world:settings` in localStorage. |
-| Local profile and archive | `my-world:user` and `my-world:archive` in localStorage. |
-| Uploaded photographs | `photos` object store in the `my-world` IndexedDB database. |
-| Portable backup | JSON file downloaded through Archive settings. |
+| Язык и скорость воспроизведения | Кнопка настроек на глобусе; `my-world:settings` в localStorage. |
+| Локальный профиль и архив | `my-world:user` и `my-world:archive` в localStorage. |
+| Загруженные фотографии | Хранилище `photos` в базе IndexedDB `my-world`. |
+| Переносимая резервная копия | JSON-файл, скачиваемый через настройки архива. |
 
-## Testing
+## Проверки
 
 ```bash
 npm run check
@@ -94,15 +96,15 @@ npm run e2e:local
 npm audit --audit-level=high
 ```
 
-Local browser tests cover archive creation, photo persistence, backup restoration, mobile layouts and the author signature. Unit tests isolate backend configuration from local environment files. CI checks the app, local browser scenarios and dependency advisories. The optional sharing suite additionally uses a local Supabase in Docker: `npm run db:start`, `npm run e2e`, then `npm run db:stop`.
+Локальные браузерные тесты проверяют создание архива, сохранение фотографий, восстановление копий, мобильные компоновки и авторскую подпись. Модульные тесты изолируют настройки backend от локальных файлов окружения. CI проверяет приложение, браузерные сценарии и уязвимости зависимостей. Необязательный набор тестов совместного доступа использует локальный Supabase в Docker: `npm run db:start`, `npm run e2e`, затем `npm run db:stop`.
 
-## Rough edges
+## Ограничения
 
-- One local archive per browser profile and site address; there is no cloud synchronization in the published site.
-- Clearing site data removes the local archive. Keep backups and original photographs; imported photos are resized and recompressed.
-- Simultaneous editing in multiple tabs is not supported. Use one editing tab at a time.
-- Demonstration place names, trip names and album titles remain in their original language.
-- This is a portfolio project with a fixed feature set. Future maintenance focuses on defects and dependencies.
+- Один локальный архив на профиль браузера и адрес сайта; облачной синхронизации в публичной версии нет.
+- Очистка данных сайта удаляет архив. Храните резервные копии и оригиналы фотографий: при импорте изображения уменьшаются и повторно сжимаются.
+- Одновременное редактирование в нескольких вкладках не поддерживается. Используйте одну вкладку для редактирования.
+- Названия мест, поездок и альбомов в демонстрации остаются на исходном языке.
+- Это проект для портфолио с фиксированным набором возможностей. Дальнейшая поддержка направлена на исправление ошибок и обновление зависимостей.
 
 ---
 
